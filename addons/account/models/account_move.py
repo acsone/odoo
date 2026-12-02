@@ -5116,6 +5116,9 @@ class AccountMove(models.Model):
         to_cancel.filtered(lambda m: m.state != 'cancel').button_cancel()
         return to_reverse._reverse_moves(cancel=True)
 
+    def _check_can_post_invoice(self):
+        return self.env.su or self.env.user.has_group('account.group_account_invoice')
+
     def _post(self, soft=True):
         """Post/Validate the documents.
 
@@ -5130,7 +5133,7 @@ class AccountMove(models.Model):
             Nothing will be performed on those documents before the accounting date.
         :return Model<account.move>: the documents that have been posted
         """
-        if not self.env.su and not self.env.user.has_group('account.group_account_invoice'):
+        if not self._check_can_post_invoice():
             raise AccessError(_("You don't have the access rights to post an invoice."))
 
         # Avoid marking is_manually_modified as True when posting an invoice
