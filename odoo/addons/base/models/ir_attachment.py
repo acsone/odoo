@@ -196,7 +196,7 @@ class IrAttachment(models.Model):
             upload_dir = self._full_path('upload')
             prefix = os.path.basename(fname) + '-'
             try:  # noqa: SIM105
-                os.mkdir(upload_dir, DIRECTORY_MODE)
+                os.makedirs(upload_dir, DIRECTORY_MODE,exist_ok=True)
             except FileExistsError:
                 pass
             tmp_path = os.path.join(upload_dir, prefix + uuid.uuid4().hex[:16])
@@ -1131,7 +1131,7 @@ class IrAttachment(models.Model):
             except OSError:  # not accessible/seekable
                 upload_dir = self._full_path('upload')
                 try:  # noqa: SIM105
-                    os.mkdir(upload_dir, DIRECTORY_MODE)
+                    os.makedirs(upload_dir, DIRECTORY_MODE, exist_ok=True)
                 except FileExistsError:
                     pass
                 file_upload = exit_stack.enter_context(
